@@ -4,7 +4,7 @@ Ritvik Gupta · RISA Labs Growth APM assignment · Challenge B, Bengaluru
 
 The dashboard tracks sponsorship from outreach to collection against a **₹12.8L pre-festival cash target**. It combines a sponsorship funnel, campaign comparisons, and a working plan with budgets, tasks, and a collections ledger. The **Ask the data** assistant can explain the numbers and propose changes for you to approve.
 
-[Strategy deck](Bengaluru_Sponsorship_Deck_v3.pdf) · [Offline dashboard](sponsor_dashboard.html) · [Sample dataset](data/Sponsor_Dataset_1.xlsx)
+[Strategy deck](23165060_Ritvik_RisaLabs.pdf) · [Offline dashboard](sponsor_dashboard.html) · [Sample dataset](data/Sponsor_Dataset_1.xlsx)
 
 ## Try the demo
 
