@@ -1,0 +1,259 @@
+/* Deck palette: plum #4F3550, green #21764C, mint #C3EDCB / #EDF8EA */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+:root {
+  --Dash-Fill-Interactive-Strong: #4f3550;
+  --Dash-Fill-Interactive-Weak: #edf8ea;
+  --plum: #4f3550;
+  --plum-d: #3b273c;
+  --green: #21764c;
+  --mint: #c3edcb;
+  --mint-bg: #edf8ea;
+  --ink: #222;
+  --muted: #6b6b6b;
+  --line: #e7e2e7;
+  --amber: #b7791f;
+  --red: #c0392b;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f5f7;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+}
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px 28px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--plum);
+  color: #fff;
+  margin: 0 -20px 16px;
+  padding: 16px 28px;
+}
+.top h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+.top p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.badge {
+  background: var(--mint);
+  color: var(--plum-d);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+}
+.f.wide {
+  flex: 1;
+  min-width: 240px;
+}
+.f label,
+.lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.btn {
+  background: var(--plum);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--plum-d);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--plum);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.kpi.hero {
+  background: var(--plum);
+  color: #fff;
+  border-color: var(--plum);
+}
+.kpi.hero .kt,
+.kpi.hero .ks {
+  color: #e8dde8;
+}
+.kpi.good {
+  background: var(--mint-bg);
+  border-left-color: var(--green);
+}
+.kpi.warn {
+  border-left-color: var(--amber);
+}
+.kpi.bad {
+  border-left-color: var(--red);
+}
+.kv {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.kt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.ks {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.kpi.good .ks::before {
+  content: "✓ ";
+  color: var(--green);
+  font-weight: 700;
+}
+.kpi.warn .ks::before {
+  content: "▲ ";
+  color: var(--amber);
+}
+.kpi.bad .ks::before {
+  content: "✕ ";
+  color: var(--red);
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.g2 {
+  grid-template-columns: 1fr 1fr;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.grid .card {
+  margin-bottom: 0;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--plum);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.slider {
+  width: 150px;
+}
+.slider .rc-slider {
+  padding: 6px 0;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg label {
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  margin: 0 !important;
+}
+.seg input {
+  display: none;
+}
+.seg label:has(input:checked) {
+  background: var(--plum);
+  color: #fff;
+}
+
+footer {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 6px 2px;
+}
+
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .g2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
