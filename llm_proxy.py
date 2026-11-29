@@ -143,7 +143,12 @@ def register(server):
             url,
             data=json.dumps(payload).encode(),
             method="POST",
-            headers={"content-type": "application/json", **headers(key)},
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "CampusFestDashboard/1.0",
+                **headers(key),
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
