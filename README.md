@@ -4,15 +4,15 @@ Ritvik Gupta · RISA Labs Growth APM assignment · Challenge B, Bengaluru
 
 The dashboard tracks sponsorship from outreach to collection against a **₹12.8L pre-festival cash target**. It combines a sponsorship funnel, campaign comparisons, and a working plan with budgets, tasks, and a collections ledger. The **Ask the data** assistant can explain the numbers and propose changes for you to approve.
 
-[Strategy deck](23165060_Ritvik_RisaLabs.pdf) · [Offline dashboard](sponsor_dashboard.html) · [Sample dataset](data/Sponsor_Dataset_1.xlsx)
+[Live dashboard](https://campusfest-sponsor-dashboard-production.up.railway.app/hub) · [Strategy deck](23165060_Ritvik_RisaLabs.pdf) · [Offline dashboard](sponsor_dashboard.html) · [Sample dataset](data/Sponsor_Dataset_1.xlsx)
 
 ## Try the demo
-
-Download `sponsor_dashboard.html` using **Download raw file** on GitHub and open it in your browser. The dashboard works without a server or API key.
 
 1. Set the timeline to **5 Apr 2026** and open **Execution** to compare bank-matched receipts with projected cash.
 2. Click **Simulate receipts** to see how the forecast changes. The ledger labels those entries as simulated.
 3. With chat configured, ask **“What’s the cash gap, and what should we do this week?”** Review the proposed tasks and click **Confirm** to save them.
+
+For offline use, select **Download raw file** on GitHub and open `sponsor_dashboard.html` in your browser. The dashboard itself requires no API key.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open [the dashboard at localhost:8050/hub](http://localhost:8050/hub). The root path serves the original Dash analytics view.
+The full dashboard is served at `/hub`. The root path serves the original Dash analytics view.
 
 For AI chat, copy `.env.example` to `.env` and set `GROQ_API_KEY` or `ANTHROPIC_API_KEY`. Run `set -a; source .env; set +a` before starting the server. The offline demo can also use a browser vault with a provider key and an internet connection.
 
