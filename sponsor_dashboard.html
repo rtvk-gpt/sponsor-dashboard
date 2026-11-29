@@ -1086,6 +1086,12 @@
         flex-direction: column;
         gap: 12px;
       }
+      .chat-starters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+      }
       .m {
         font-size: 13px;
         line-height: 1.55;
@@ -5492,6 +5498,11 @@ return Plotly;
           </button>
         </div>
         <div class="keybox" id="keybox"></div>
+        <div
+          class="chat-starters"
+          aria-label="Suggested questions"
+          id="chat-starters"
+        ></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <form class="composer" id="composer">
           <label class="sr" for="q">Question</label
@@ -8246,6 +8257,8 @@ HOW TO ANSWER:
       );
       const saveLLM = () => LS.set("sd_llm", JSON.stringify(LLM)); // settings only, never keys
       let SERVER_PROVIDERS = [];
+      let REVIEW_CODE_REQUIRED = false;
+      let reviewCode = "";
 
       // Vault: keys encrypted at rest with AES-256-GCM; key derived from a passphrase via PBKDF2-SHA256 (310k iterations).
       // Only ciphertext + salt + IV touch localStorage; plaintext keys live in memory until lock / 30 min idle / tab close.
@@ -8408,6 +8421,9 @@ HOW TO ANSWER:
                 model,
                 max_completion_tokens: 1500,
                 temperature: 0.2,
+                ...(model.startsWith("openai/gpt-oss-")
+                  ? { reasoning_effort: "low" }
+                  : {}),
                 tools: openaiTools(),
                 tool_choice: "auto",
                 messages: toOpenAI(system, msgs),
@@ -8416,7 +8432,10 @@ HOW TO ANSWER:
         if (LLM.mode === "server") {
           res = await fetch("/api/llm/chat", {
             method: "POST",
-            headers: { "content-type": "application/json" },
+            headers: {
+              "content-type": "application/json",
+              ...(reviewCode ? { "X-Review-Code": reviewCode } : {}),
+            },
             body: JSON.stringify({ provider: LLM.provider, payload }),
           });
         } else {
@@ -8441,13 +8460,17 @@ HOW TO ANSWER:
             });
           } catch (e) {
             throw new Error(
-              `${P.name} refused a direct browser call (CORS). Run the included server and use "Server secret" mode.`,
+              `Could not reach ${P.name} from this browser. Check your connection or use Server secret mode to avoid browser restrictions.`,
             );
           }
           armLock();
         }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
+          if (res.status === 429 && LLM.provider === "groq")
+            throw new Error(
+              "Groq or the dashboard reached its rate limit. Wait a minute, then retry.",
+            );
           const e = data.error;
           throw new Error(
             (e && (e.message || (typeof e === "string" && e))) ||
@@ -8459,7 +8482,9 @@ HOW TO ANSWER:
       const notReady = () =>
         LLM.mode === "server"
           ? SERVER_PROVIDERS.includes(LLM.provider)
-            ? null
+            ? REVIEW_CODE_REQUIRED && !reviewCode
+              ? "Enter the review access code in chat settings."
+              : null
             : `The server has no ${PROVIDERS[LLM.provider].name} secret configured.`
           : !VAULT.keys
             ? vaultStored()
@@ -8569,6 +8594,15 @@ HOW TO ANSWER:
                 : `The server has secrets for: ${SERVER_PROVIDERS.map((p) => PROVIDERS[p].name).join(", ") || "none"}. Pick one of those providers or set the env var.`,
             ),
           );
+          if (REVIEW_CODE_REQUIRED) {
+            const code = el("input");
+            code.type = "password";
+            code.value = reviewCode;
+            code.oninput = () => {
+              reviewCode = code.value.trim();
+            };
+            body.append(field("Review access code", code));
+          }
         } else if (!vaultStored()) {
           const p1 = el("input"),
             p2 = el("input"),
@@ -9576,6 +9610,32 @@ HOW TO ANSWER:
         $("q").value = "";
         ask(q);
       };
+      for (const [label, question] of [
+        [
+          "Cash gap",
+          "For the selected date, what is the bank-matched cash gap? Show the calculation and propose two tasks for the team to approve.",
+        ],
+        [
+          "Follow-up",
+          "Of the tasks we just discussed, which ones are saved and who owns them?",
+        ],
+        [
+          "After an edit",
+          "Recheck the confirmed deal count and projected cash for this snapshot after my last edit. What do the current records show?",
+        ],
+        [
+          "Missing data",
+          "How much attendee footfall did creator sampling cause? What can this dataset actually tell us?",
+        ],
+      ]) {
+        const button = el("button", "icon explain", label);
+        button.type = "button";
+        button.onclick = () => {
+          $("q").value = question;
+          $("q").focus();
+        };
+        $("chat-starters").append(button);
+      }
       $("q").onkeydown = (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
@@ -9614,6 +9674,7 @@ HOW TO ANSWER:
           .then((j) => {
             if (!j) return;
             SERVER_PROVIDERS = j.providers || [];
+            REVIEW_CODE_REQUIRED = Boolean(j.review_code_required);
             if (SERVER_PROVIDERS.length && !LS.get("sd_llm")) {
               LLM.mode = "server";
               if (!SERVER_PROVIDERS.includes(LLM.provider))
