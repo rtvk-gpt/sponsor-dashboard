@@ -1,4 +1,4 @@
-# CampusFest 2025 Sponsorship Dashboard
+# CampusFest 2026 Sponsorship Dashboard
 
 Ritvik Gupta · RISA Labs Growth APM assignment · Challenge B, Bengaluru
 
@@ -10,7 +10,7 @@ The dashboard tracks sponsorship from outreach to collection against a **₹12.8
 
 Download `sponsor_dashboard.html` using **Download raw file** on GitHub and open it in your browser. The dashboard works without a server or API key.
 
-1. Set the timeline to **5 Apr 2025** and open **Execution** to compare bank-matched receipts with projected cash.
+1. Set the timeline to **5 Apr 2026** and open **Execution** to compare bank-matched receipts with projected cash.
 2. Click **Simulate receipts** to see how the forecast changes. The ledger labels those entries as simulated.
 3. With chat configured, ask **“What’s the cash gap, and what should we do this week?”** Review the proposed tasks and click **Confirm** to save them.
 
@@ -35,7 +35,7 @@ To rebuild the offline file after changing the workbook, run `python standalone/
 
 - **Target.** The base case assumes 160 prospects → 64 conversations → 40 proposals → 16 signed deals. At ₹1L per deal and 80% collection, that yields ₹12.8L.
 - **Priorities.** The deck ranks creator sampling, alumni introductions, priced inbound packages, stalled-budget revival, and cold outreach by projected cash per pilot team-day. The plan allocates ₹50k and 22 team-days. The deck includes pilot thresholds and research notes on local pricing, sponsor categories, and attendance.
-- **Measurement.** The dashboard deduplicates the fictional workbook and uses the latest record available on each selected date. The forecast adds bank-matched receipts, 80% of signed unpaid cash, and 80% of the probability-weighted live pipeline. Open deals with no stage change in 14 days contribute zero.
+- **Measurement.** The dashboard deduplicates the fictional workbook, shifts its timeline to 2026, and uses the latest record available on each selected date. The forecast adds bank-matched receipts, 80% of signed unpaid cash, and 80% of the probability-weighted live pipeline. Open deals with no stage change in 14 days contribute zero.
 
 ## Stack and limits
 

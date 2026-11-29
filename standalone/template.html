@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sponsor Acquisition · CampusFest 2025</title>
+    <title>Sponsor Acquisition · CampusFest 2026</title>
     <style>
       /* Deck palette on a dark plum ground. Squared corners, hairline rules, heavy numerals. */
       :root {
@@ -1262,7 +1262,7 @@
     <div class="app" id="app">
       <aside class="rail" aria-label="Sections">
         <div class="brand">
-          <b>CampusFest 2025</b><span>Sponsor command centre</span>
+          <b>CampusFest 2026</b><span>Sponsor command centre</span>
         </div>
         <div
           role="tablist"
@@ -1887,6 +1887,7 @@
 
     <script>
       const D = /*__DATA__*/ null;
+      const eventYear = D.event.opens.slice(0, 4);
 
       // ================= theme (validated for the dark surface) =================
       const ORDER = [
@@ -2804,28 +2805,30 @@
             : [`${pts.length} samples; too few per campaign to compare.`],
         );
       }
+      function mondayOf(date) {
+        const d = new Date(date.slice(0, 10) + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+        return d;
+      }
       function weekly(touches, key) {
         const out = new Map();
         for (const r of touches) {
-          const d = new Date(r.t.slice(0, 10) + "T00:00:00Z");
-          d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-          const w = d.toISOString().slice(0, 10),
+          const w = mondayOf(r.t).toISOString().slice(0, 10),
             k = r[key];
           if (!out.has(w)) out.set(w, {});
           out.get(w)[k] = (out.get(w)[k] || 0) + 1;
         }
-        return [...out.entries()]
-          .sort()
-          .map(([w, v]) => ({
-            week_of: w,
-            ...Object.fromEntries(
-              Object.entries(v).map(([k, n]) => [lab(k), n]),
-            ),
-          }));
+        return [...out.entries()].sort().map(([w, v]) => ({
+          week_of: w,
+          ...Object.fromEntries(Object.entries(v).map(([k, n]) => [lab(k), n])),
+        }));
       }
       function renderActivity() {
         const t = cur.touches;
         if (!t.length) return empty("g-activity");
+        const start = mondayOf(D.event.start).toISOString().slice(0, 10);
+        const end = mondayOf(D.event.end);
+        end.setUTCDate(end.getUTCDate() + 7);
         const ramp = [
           "#5E4560",
           "#7D5C7E",
@@ -2853,7 +2856,7 @@
             x: t
               .filter((r) => r[S.actBy] === k)
               .map((r) => r.t.replace("T", " ")),
-            xbins: { start: "2025-01-13", size: 7 * 864e5 },
+            xbins: { start, size: 7 * 864e5 },
             marker: {
               color: S.actBy === "c" ? CC[k] : ramp[i % ramp.length],
               line: { color: SURF, width: 1 },
@@ -2866,7 +2869,10 @@
             bargap: 0.12,
             margin: { l: 44, r: 10, t: 6, b: 10 },
             legend: { orientation: "h", y: -0.18 },
-            xaxis: { type: "date", range: ["2025-01-13", "2025-04-21"] },
+            xaxis: {
+              type: "date",
+              range: [start, end.toISOString().slice(0, 10)],
+            },
             yaxis: { title: { text: "Interactions / week" } },
           },
         );
@@ -3239,7 +3245,7 @@
       const STATUSES = ["Pilot", "Scale", "Adjust", "Stop"];
       function freshWS() {
         return {
-          v: 1,
+          v: 2,
           seq: 4,
           oppEdits: [],
           ledger: {},
@@ -3263,7 +3269,7 @@
                 "Run 5-day creator pilot: 10 consumer brands, unique redemption codes",
               campaign: "Creator Network Referrals",
               owner: OWNER_OF["Creator Network Referrals"],
-              due: "2025-03-07",
+              due: `${eventYear}-03-07`,
               status: "done",
               src: "seed",
             },
@@ -3273,7 +3279,7 @@
                 "Publish ₹50k entry / ₹1.5L stall price sheet on the partner form",
               campaign: "Partner Interest Form",
               owner: OWNER_OF["Partner Interest Form"],
-              due: "2025-03-14",
+              due: `${eventYear}-03-14`,
               status: "open",
               src: "seed",
             },
@@ -3283,16 +3289,37 @@
                 "Finance: invoice every signed deal within 1 business day; chase payers before D-7",
               campaign: "",
               owner: "Meera Iyer",
-              due: "2025-04-05",
+              due: `${eventYear}-04-05`,
               status: "open",
               src: "seed",
             },
           ],
         };
       }
+      function readWorkspace(ws) {
+        if (![1, 2].includes(ws?.v) || !ws.plans || !ws.tasks)
+          throw new Error("Invalid workspace");
+        if (ws.v === 1 && D.event.name === "CampusFest 2026") {
+          const previousYear = `${Number(eventYear) - 1}-`;
+          const roll = (date) =>
+            date?.startsWith(previousYear) ? eventYear + date.slice(4) : date;
+          for (const task of ws.tasks) task.due = roll(task.due);
+          for (const plan of Object.values(ws.plans))
+            plan.review = roll(plan.review);
+          for (const edit of ws.oppEdits) {
+            edit.k = roll(edit.k);
+            edit.t = roll(edit.t);
+          }
+          for (const receipt of Object.values(ws.ledger))
+            if (receipt.sim) receipt.date = roll(receipt.date);
+        }
+        ws.v = 2;
+        return ws;
+      }
       let WS;
       try {
-        WS = JSON.parse(localStorage.getItem(WS_KEY)) || freshWS();
+        const saved = JSON.parse(localStorage.getItem(WS_KEY));
+        WS = saved ? readWorkspace(saved) : freshWS();
       } catch (e) {
         WS = freshWS();
       }
@@ -4136,7 +4163,7 @@
             properties: {
               date: {
                 type: "string",
-                description: "YYYY-MM-DD between 2025-01-15 and 2025-04-20",
+                description: `YYYY-MM-DD between ${D.event.start} and ${D.event.end}`,
               },
               campaigns: {
                 type: "array",
@@ -4527,14 +4554,14 @@
       }
 
       const SYSTEM =
-        () => `You are the data assistant inside the CampusFest 2025 sponsor-acquisition dashboard (Bengaluru college festival, Challenge B: sponsorship growth). Today in the dashboard is ${DAYS[S.di]} (snapshot date); records cover ${D.event.start} to ${D.event.end}; the fest opens ${D.event.opens}.
+        () => `You are the data assistant inside the ${D.event.name} sponsor-acquisition dashboard (Bengaluru college festival, Challenge B: sponsorship growth). Today in the dashboard is ${DAYS[S.di]} (snapshot date); records cover ${D.event.start} to ${D.event.end}; the fest opens ${D.event.opens}.
 
 DATA (fictional RISA dataset, already cleaned): 180 brands (industry, owner), 6 sponsor campaigns (Creator = Creator Network Referrals, Warm intro = Warm Partner Introductions, Inbound = Partner Interest Form, Revival = Past Conversation Revival, Cold email = Brand Discovery Email, LinkedIn = Brand Leader LinkedIn), ~950 outreach interactions, brand qualification history, 58 partner opportunities with stage history (prospecting, contacted, proposal_sent, negotiating, partner_confirmed, lost, withdrawn), proposed and confirmed INR values, cash vs in_kind, and two target versions (launch 40 qualified / 20 confirmed; revised from 15 Mar 55 / 28).
 Rules baked into every tool: duplicate import rows removed; a date means end of that day IST; histories use the latest version on/before the date (nothing later leaks in); funnel steps count distinct brands; campaign attribution is observational.
 
 APP DATA ON TOP OF THE WORKBOOK (Execution section, via get_execution_state): the team's campaign plan (status, owner, budget, team-days, recorded spend; seeded from the strategy deck's ₹50k / 22-day plan, so treat it as plan assumptions, not workbook facts), a task tracker, a collections ledger (bank-matched receipts the team enters; rows flagged SIMULATED are demo data and must be called that), user edits to opportunities (new dated versions), and a cash forecast vs the deck's ₹12.8L target (stage win probabilities from closed deals + 80% collection assumption).
 
-WHAT THE DATA CANNOT TELL YOU: the workbook has no receipts, spend, attendee/footfall data, causal uplift, or loss reasons beyond stage changes, and nothing after 20 Apr 2025. Cash collected = only ledger receipts; if none are recorded, say nothing is confirmed collected. Spend-based answers depend on what the team typed in; if spend is 0, say no spend is recorded. If a question needs missing data, say so plainly and offer what the data can show instead.
+WHAT THE DATA CANNOT TELL YOU: the workbook has no receipts, spend, attendee/footfall data, causal uplift, or loss reasons beyond stage changes, and nothing after ${D.event.end}. Cash collected = only ledger receipts; if none are recorded, say nothing is confirmed collected. Spend-based answers depend on what the team typed in; if spend is 0, say no spend is recorded. If a question needs missing data, say so plainly and offer what the data can show instead.
 
 ACTIONS: to create or change tasks or the campaign plan, call propose_tasks / propose_plan_changes / propose_task_updates. These only create a confirmation card; never claim something was saved until a later message says the user confirmed it. Propose concrete tasks with an owner from the team and a due date before the fest (${D.event.opens}).
 
@@ -5765,9 +5792,7 @@ HOW TO ANSWER:
         };
         $("ws-import").onchange = async (e) => {
           try {
-            const j = JSON.parse(await e.target.files[0].text());
-            if (j.v !== 1 || !j.plans || !j.tasks) throw 0;
-            WS = j;
+            WS = readWorkspace(JSON.parse(await e.target.files[0].text()));
             applyData();
             commit();
           } catch (_) {
@@ -5790,7 +5815,7 @@ HOW TO ANSWER:
 
       // ================= wiring =================
       $("subtitle").textContent =
-        `Records ${fmtDay(D.event.start)} – ${fmtDay(D.event.end)} 2025 · fest opens ${fmtDay(D.event.opens)} · reported INR, not bank receipts`;
+        `Records ${fmtDay(D.event.start)} – ${fmtDay(D.event.end)} ${eventYear} · fest opens ${fmtDay(D.event.opens)} · reported INR, not bank receipts`;
       buildTiles();
       const scrub = $("scrub");
       scrub.max = DAYS.length - 1;

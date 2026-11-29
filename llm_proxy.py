@@ -18,6 +18,8 @@ from pathlib import Path
 
 from flask import Response, jsonify, request, send_file
 
+from data import EVENT_YEAR
+
 UPSTREAM = {
     "groq": (
         "https://api.groq.com/openai/v1/chat/completions",
@@ -32,7 +34,12 @@ UPSTREAM = {
 }
 MAX_TOKENS, RATE, WINDOW = 2000, 40, 600  # 40 requests / 10 min / IP
 _hits: dict[str, deque] = defaultdict(deque)
-HUB = Path(__file__).parent / "standalone" / "dist" / "sponsor_dashboard.html"
+HUB = (
+    Path(__file__).parent
+    / "standalone"
+    / "dist"
+    / f"sponsor_dashboard_{EVENT_YEAR}.html"
+)
 
 
 def _limited(ip: str) -> bool:

@@ -13,9 +13,9 @@ import os
 
 import pandas as pd
 
-DATA_PATH = Path(
-    os.getenv("SPONSOR_XLSX", Path(__file__).parent / "data" / "Sponsor_Dataset_1.xlsx")
-)
+EVENT_YEAR = 2026
+BUNDLED_DATA_PATH = Path(__file__).parent / "data" / "Sponsor_Dataset_1.xlsx"
+DATA_PATH = Path(os.getenv("SPONSOR_XLSX", BUNDLED_DATA_PATH))
 
 SHEETS = {  # sheet -> dedupe key
     "Event": None,
@@ -38,6 +38,19 @@ def raw() -> dict[str, pd.DataFrame]:
     for sheet, key in SHEETS.items():
         df = pd.read_excel(DATA_PATH, sheet_name=sheet)
         out[sheet] = df.drop_duplicates(subset=key) if key else df
+
+    source_event = out["Event"].iloc[0]
+    if (
+        DATA_PATH.resolve() == BUNDLED_DATA_PATH.resolve()
+        and source_event.event_name == f"CampusFest {EVENT_YEAR - 1}"
+    ):
+        # Move the fictional timeline without altering the original workbook.
+        source_year = source_event.event_starts_at.year
+        offset = pd.DateOffset(years=EVENT_YEAR - source_year)
+        for df in out.values():
+            dates = df.select_dtypes(include="datetime").columns
+            df[dates] = df[dates] + offset
+        out["Event"]["event_name"] = f"CampusFest {EVENT_YEAR}"
     return out
 
 
