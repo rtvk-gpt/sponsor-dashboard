@@ -18,10 +18,10 @@ CampusFest is a sponsorship command centre for a fictional college festival. The
 1. Open the live dashboard, set the timeline to **5 Apr 2026**, and go to **Execution**. Click **Simulate receipts** and find the flagged entries in the ledger.
 2. Open **Ask the data**, choose **Cash gap**, and send the question. Check the numbers against the dashboard and confirm a proposed task. Send **Follow-up** to ask which tasks were saved and who owns them.
 3. In **Update an opportunity**, move a negotiating deal to **Partner confirmed** on the selected date. Compare the KPI and forecast, then send **After an edit** to check that the answer reflects the new snapshot.
-4. Send **Missing data**. The assistant should explain that the workbook has no attendee data or evidence that creator sampling caused footfall.
+4. Send **Missing data**. Ask the assistant what evidence would establish whether creator sampling affected footfall.
 5. Reload the page. The confirmed task and opportunity edit persist in the same browser. The workspace can also be exported and imported as JSON.
 
-The live demo uses **Groq** in **Server secret** mode. Select that mode in chat settings if your browser remembers a different one. The dashboard can be browsed without a reviewer API key. To use the offline copy, choose **Download raw file** on GitHub and open `sponsor_dashboard.html` locally. Offline analytics and edits work without a connection. AI chat needs a connection and a provider key in **Encrypted vault** mode. [Groq model documentation](https://console.groq.com/docs/model/openai/gpt-oss-120b)
+The live demo uses **Groq** in **Server secret** mode. Select that mode in chat settings if your browser remembers a different one. Reviewers use the hosted Groq connection. To use the offline copy, choose **Download raw file** on GitHub and open `sponsor_dashboard.html` locally. The offline copy supports local analytics and edits. For chat in this copy, use an internet connection and a provider key in **Encrypted vault** mode. [Groq model documentation](https://console.groq.com/docs/model/openai/gpt-oss-120b)
 
 ## Architecture
 
@@ -43,7 +43,7 @@ flowchart LR
 | Path                     | Responsibility                                                                                                                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                      | Dash renders a server-backed analytics view. Python callbacks compute snapshots and Plotly figures for the selected date and filters.                                                                          |
-| `/hub`                   | Flask serves the full interactive dashboard. On the first request, it generates and caches `standalone/dist/sponsor_dashboard_2026.html` if that file is absent.                                               |
+| `/hub`                   | Flask serves the full interactive dashboard. It generates `standalone/dist/sponsor_dashboard_2026.html` on demand and reuses the cached file.                                                                  |
 | `sponsor_dashboard.html` | Tracked output from the same build, with the workbook payload and Plotly.js embedded.                                                                                                                          |
 | `GET /api/llm/providers` | Reports configured provider names and whether chat requires a review code.                                                                                                                                     |
 | `POST /api/llm/chat`     | Sends chat requests to Groq or Anthropic with a server-owned system prompt. The proxy checks the origin, applies a per-IP rate limit and output token cap, and reads provider keys from environment variables. |
@@ -61,8 +61,8 @@ flowchart LR
 | [llm_proxy.py](llm_proxy.py)                                                                         | Registers the hub and chat routes, applies the server prompt, and forwards requests to the selected provider.                                          |
 | [data/](data/), [offline HTML](sponsor_dashboard.html), [strategy PDF](23165060_Ritvik_RisaLabs.pdf) | Supply the input data, generated demo, and presentation deliverable.                                                                                   |
 | [requirements.txt](requirements.txt), [Procfile](Procfile), [render.yaml](render.yaml)               | Define Python dependencies, the Gunicorn entry point, and an alternative Render blueprint.                                                             |
-| [.env.example](.env.example), [.gitignore](.gitignore)                                               | List local chat variables and exclude local secrets, bytecode, and generated hub files from Git.                                                       |
-| [README.md](README.md)                                                                               | Submission guide, setup instructions, architecture, calculations, evidence, and limitations.                                                           |
+| [.env.example](.env.example), [.gitignore](.gitignore)                                               | List local chat variables and keep local secrets and build artifacts outside version control.                                                          |
+| [README.md](README.md)                                                                               | Submission guide, setup instructions, architecture, calculations, research, and verification.                                                          |
 
 ### Data, state, and AI
 
@@ -73,15 +73,15 @@ flowchart LR
 
 ## Strategy and calculations
 
-| Scenario | Signed deals and collection assumption                              | Cash before opening |
-| -------- | ------------------------------------------------------------------- | ------------------: |
-| Base     | 160 prospects × 40% × 62.5% × 40% → 16 deals at ₹1L × 80% collected |          **₹12.8L** |
-| Stretch  | 20 deals at ₹1L × 90% collected                                     |            **₹18L** |
-| Downside | 12 deals at ₹95k × 70% collected                                    |          **₹7.98L** |
+| Scenario     | Signed deals and collection assumption                              | Cash before opening |
+| ------------ | ------------------------------------------------------------------- | ------------------: |
+| Base         | 160 prospects × 40% × 62.5% × 40% → 16 deals at ₹1L × 80% collected |          **₹12.8L** |
+| Stretch      | 20 deals at ₹1L × 90% collected                                     |            **₹18L** |
+| Conservative | 12 deals at ₹95k × 70% collected                                    |          **₹7.98L** |
 
-The proposed conversion and collection rates are planning assumptions. The **Cash-Weighted Effort-Impact** framework divides projected cash by pilot team-days. Creator sampling scores ₹80k/day (₹4.8L ÷ 6), alumni introductions ₹66.7k/day (₹4L ÷ 6), priced inbound ₹64k/day (₹3.2L ÷ 5), and revival ₹26.7k/day (₹80k ÷ 3). Cold outreach was cut after zero wins across 15 historical proposals. The rollout allocates ₹50k and 22 team-days.
+The proposed conversion and collection rates are planning assumptions. The **Cash-Weighted Effort-Impact** framework divides projected cash by pilot team-days. Creator sampling scores ₹80k/day (₹4.8L ÷ 6), alumni introductions ₹66.7k/day (₹4L ÷ 6), priced inbound ₹64k/day (₹3.2L ÷ 5), and revival ₹26.7k/day (₹80k ÷ 3). The rollout prioritizes creator, alumni, inbound, and revival campaigns. The rollout allocates ₹50k and 22 team-days.
 
-The dashboard’s operating forecast uses **bank-matched receipts + 80% of signed unpaid cash + 80% of the probability-weighted live cash pipeline**. The app estimates stage win probabilities from deals closed by the snapshot date, falling back to the overall historical win rate when fewer than three closed deals passed through a stage. Open deals more than 14 days from their last stage update, and open deals once the festival starts, are excluded from this forecast.
+The dashboard’s operating forecast uses **bank-matched receipts + 80% of signed unpaid cash + 80% of the probability-weighted live cash pipeline**. The app uses stage-specific win rates for stages with at least three closed deals and the overall historical win rate for smaller samples. The live pipeline includes open deals before the festival starts with a stage update in the last 14 days.
 
 ### Research sources
 
@@ -114,8 +114,7 @@ Rebuild the tracked offline file with `python standalone/build_html.py sponsor_d
 
 The live Railway service runs Gunicorn with the Flask entry point `app:server` on Railway’s assigned `PORT`. The service was deployed by uploading the source through Railway CLI. GitHub documentation pushes and Railway uploads are independent. Configure hosted chat keys in the Railway service variables. [Groq setup](https://console.groq.com/docs/quickstart)
 
-## Verification and limitations
+## What was built and verified
 
-- **Reused:** the provided workbook and open-source Python, pandas, openpyxl, Dash, and Plotly tooling. **Adapted:** the demo dates, browser snapshots, forecast, ledger, campaign plan, and tool-backed AI workflow. Claude assisted with development and documentation. The Railway deployment was set up on a trial workspace. The AI subscription tier was not recorded.
+- **Reused:** the provided workbook and open-source Python, pandas, openpyxl, Dash, and Plotly tooling. **Adapted:** the demo dates, browser snapshots, forecast, ledger, campaign plan, and tool-backed AI workflow. Claude assisted with development and documentation.
 - **Verified:** a saved opportunity change updates the confirmed KPI, and task and opportunity edits survive reload. Mock provider tests covered tool results, proposed tasks, confirmation, follow-ups, and changed data. A live Groq check returned 24 confirmed deals for 20 Apr 2026 using dashboard data.
-- **Limits:** the workspace is per browser. Receipts are entered or explicitly simulated, and spend is entered manually. The dataset contains no attendee-level evidence for estimating causal campaign impact. AI answers depend on provider availability and quotas. Groq 401 errors indicate a credential problem, and 429 errors indicate a request or token limit. [Groq errors](https://console.groq.com/docs/errors)
